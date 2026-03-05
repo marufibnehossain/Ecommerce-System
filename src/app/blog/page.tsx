@@ -1,6 +1,6 @@
-import Image from "next/image";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+import { siteConfig } from "@/lib/site-config";
 import BlogCard from "@/components/BlogCard";
 
 interface PageProps {
@@ -61,21 +61,13 @@ export default async function BlogPage(props: PageProps) {
       {/* Hero — dark blue, white nav over it via transparent header */}
       <section className="relative overflow-hidden text-white">
         <div className="relative h-[400px] flex items-center">
-          <Image
-            src="/images/page-banner.png"
-            alt="Blog - Spinkit"
-            fill
-            priority
-            className="object-cover object-center"
-          />
-          <div className="absolute inset-0 bg-[#1e3a5f]/60 mix-blend-multiply" aria-hidden />
+          <div className="absolute inset-0 bg-[#1e3a5f]" aria-hidden />
           <div className="relative z-10 w-full container mx-auto px-4 md:px-6 lg:px-10 flex flex-col items-center justify-center text-center">
             <h1 className="font-sans text-[44px] md:text-[64px] lg:text-[72px] font-black leading-none text-[#CFFF40]">
-              BLOGS
+              BLOG
             </h1>
             <p className="mt-4 max-w-xl font-sans text-sm md:text-base text-white">
-              Expert tips, training guides, and the latest news from the world of
-              table tennis.
+              Tips, guides, and the latest news from {siteConfig.name}.
             </p>
           </div>
         </div>
@@ -88,7 +80,7 @@ export default async function BlogPage(props: PageProps) {
             Blogs
           </h2>
           <p className="mt-2 font-sans text-sm md:text-base text-[#374151] text-center max-w-2xl mx-auto">
-            Tips, techniques, and news from the world of table tennis.
+            Tips, guides, and updates from {siteConfig.name}.
           </p>
 
           {/* Category filter — sharp corners; All = dark blue, others = light beige */}

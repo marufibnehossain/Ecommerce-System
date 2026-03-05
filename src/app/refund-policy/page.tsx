@@ -1,3 +1,5 @@
+import { siteConfig } from "@/lib/site-config";
+
 export default function RefundPolicyPage() {
   return (
     <div className="min-h-screen bg-[#F0F0F0]">
@@ -7,7 +9,7 @@ export default function RefundPolicyPage() {
             Refund &amp; Returns Policy
           </h1>
           <p className="font-sans text-sm md:text-base text-[#4B5563] leading-relaxed max-w-3xl mb-8">
-            We want you to be completely satisfied with your purchase from Spinkit. This policy explains when and how you can return items, request a refund, or exchange products.
+            We want you to be completely satisfied with your purchase from {siteConfig.name}. This policy explains when and how you can return items, request a refund, or exchange products.
           </p>
 
           <div className="space-y-8 font-sans text-sm md:text-base text-[#374151] leading-relaxed max-w-3xl">
@@ -21,7 +23,7 @@ export default function RefundPolicyPage() {
             <section>
               <h2 className="font-sans text-xl font-semibold text-[#111827] mb-3">Return procedure</h2>
               <p>
-                Before returning your package to us, you must <strong>contact our customer service at hello@spinkitshop.com</strong>. Our team will inform you of the return procedure.
+                Before returning your package to us, you must <strong>contact our customer service at {siteConfig.contactEmail}</strong>. Our team will inform you of the return procedure.
               </p>
             </section>
 
@@ -84,9 +86,9 @@ export default function RefundPolicyPage() {
                 Send your package to:
               </p>
               <p className="mt-2 font-medium">
-                Spinkit<br />
+                {siteConfig.name}<br />
                 Return service<br />
-                Company Address, City name
+                {siteConfig.contactAddress}
               </p>
             </section>
 
@@ -101,7 +103,7 @@ export default function RefundPolicyPage() {
             </section>
 
             <p className="text-sm font-medium text-[#111827] pt-4">
-              Do not hesitate to contact us at hello@spinkitshop.com or +421 905 557 if you have any questions or need advice.
+              Do not hesitate to contact us at {siteConfig.contactEmail}{siteConfig.contactPhone ? ` or ${siteConfig.contactPhone}` : ""} if you have any questions or need advice.
             </p>
 
             <p className="text-xs text-[#6B7280] pt-4">

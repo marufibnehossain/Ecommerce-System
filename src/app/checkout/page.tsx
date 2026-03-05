@@ -27,7 +27,7 @@ const inputClass =
 
 const cardClass = "rounded-lg border-[0.5px] border-[rgba(42,43,42,0.6)] p-4 sm:p-6 md:p-8";
 
-const CHECKOUT_SAVED_KEY = "spinkit-checkout-saved";
+const CHECKOUT_SAVED_KEY = "ecommerce-checkout-saved";
 
 const CARD_NUMBER_MAX_DIGITS = 16;
 

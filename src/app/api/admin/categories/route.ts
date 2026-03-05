@@ -1,11 +1,15 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
+import { HAS_DATABASE_URL } from "@/lib/has-database";
 
 export async function GET() {
   const { authorized } = await requireAdmin();
   if (!authorized) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!HAS_DATABASE_URL) {
+    return NextResponse.json([]);
   }
   try {
     const categories = await prisma.category.findMany({
@@ -37,6 +41,9 @@ export async function POST(req: Request) {
   const { authorized } = await requireAdmin();
   if (!authorized) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!HAS_DATABASE_URL) {
+    return NextResponse.json({ error: "Database not configured" }, { status: 503 });
   }
   try {
     const body = await req.json();

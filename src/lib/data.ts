@@ -59,14 +59,10 @@ export interface Category {
 // Import Prisma functions for async access
 import { getProducts as getProductsFromDb, getProductBySlug as getProductBySlugFromDb, getFeaturedProducts as getFeaturedProductsFromDb, getRelatedProducts as getRelatedProductsFromDb, searchProducts as searchProductsFromDb, getCategories as getCategoriesFromDb } from "@/lib/products";
 
-// Keep these for backward compatibility (used in some components)
+// Fallback when DB has no categories (used in some components)
 export const categories: Category[] = [
-  { id: "cat-1", name: "Rubbers", slug: "rubbers" },
-  { id: "cat-2", name: "Blades", slug: "blades" },
-  { id: "cat-3", name: "Bats", slug: "bats" },
-  { id: "cat-4", name: "Balls", slug: "balls" },
-  { id: "cat-5", name: "Cleaners & Glue", slug: "cleaners-glue" },
-  { id: "cat-6", name: "Accessories", slug: "accessories" },
+  { id: "cat-1", name: "Uncategorized", slug: "uncategorized" },
+  { id: "cat-2", name: "Featured", slug: "featured" },
 ];
 
 // Legacy products array - kept for type compatibility, but actual data comes from DB
@@ -190,19 +186,11 @@ export async function searchProducts(query: string): Promise<Product[]> {
   return searchProductsFromDb(query);
 }
 
+// Fallback filter tags when DB has no categories (used on products page)
 export const filterTags = [
-  { id: "rubbers", name: "Rubbers", slug: "rubbers" },
-  { id: "blades", name: "Blades", slug: "blades" },
-  { id: "bats", name: "Bats", slug: "bats" },
-  { id: "balls", name: "Balls", slug: "balls" },
-  { id: "cleaners-glue", name: "Cleaners & Glue", slug: "cleaners-glue" },
-  { id: "accessories", name: "Accessories", slug: "accessories" },
+  { id: "uncategorized", name: "Uncategorized", slug: "uncategorized" },
+  { id: "featured", name: "Featured", slug: "featured" },
 ];
 
-export const asSeenInLogos = [
-  { name: "ITTF", src: "/images/logo-placeholder.svg" },
-  { name: "Donic", src: "/images/logo-placeholder.svg" },
-  { name: "Joola", src: "/images/logo-placeholder.svg" },
-  { name: "Butterfly", src: "/images/logo-placeholder.svg" },
-  { name: "Stiga", src: "/images/logo-placeholder.svg" },
-];
+// Optional "as seen in" logos — customize per project or leave empty
+export const asSeenInLogos: { name: string; src: string }[] = [];

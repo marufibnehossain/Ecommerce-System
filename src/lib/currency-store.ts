@@ -32,6 +32,6 @@ export const useCurrencyStore = create<CurrencyState>()(
         return `${symbol}${value.toFixed(2)}`;
       },
     }),
-    { name: "spinkit-currency" }
+    { name: "ecommerce-currency" }
   )
 );

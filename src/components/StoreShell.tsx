@@ -15,7 +15,7 @@ export default function StoreShell({ children }: { children: React.ReactNode }) 
     return <>{children}</>;
   }
 
-  const marketingRoutes = ["/", "/about", "/blog", "/faq", "/contact"];
+  const marketingRoutes = ["/", "/blog"];
   const isMarketing = marketingRoutes.includes(pathname);
 
   const isEcommerce =

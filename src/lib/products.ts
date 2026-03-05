@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import type { Product, Category } from "@/lib/data";
+import { MOCK_PRODUCTS, MOCK_CATEGORIES } from "@/lib/mock-products";
 
-const HAS_DATABASE_URL = !!process.env.DATABASE_URL;
+const HAS_DATABASE_URL = !!process.env.DATABASE_URL?.trim();
 
 function parseProduct(dbProduct: {
   id: string;
@@ -44,7 +45,7 @@ function parseProduct(dbProduct: {
 }
 
 export async function getProducts(): Promise<Product[]> {
-  if (!HAS_DATABASE_URL) return [];
+  if (!HAS_DATABASE_URL) return [...MOCK_PRODUCTS];
 
   const dbProducts = await (prisma as any).product.findMany({
     orderBy: { createdAt: "desc" },
@@ -98,7 +99,7 @@ export async function getProducts(): Promise<Product[]> {
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
-  if (!HAS_DATABASE_URL) return null;
+  if (!HAS_DATABASE_URL) return MOCK_PRODUCTS.find((p) => p.slug === slug) ?? null;
 
   const p = await (prisma as any).product.findUnique({
     where: { slug },
@@ -194,7 +195,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
 }
 
 export async function getFeaturedProducts(limit = 3): Promise<Product[]> {
-  if (!HAS_DATABASE_URL) return [];
+  if (!HAS_DATABASE_URL) return MOCK_PRODUCTS.slice(0, limit);
 
   const dbProducts = await (prisma as any).product.findMany({
     orderBy: { createdAt: "desc" },
@@ -248,7 +249,9 @@ export async function getFeaturedProducts(limit = 3): Promise<Product[]> {
 }
 
 export async function getRelatedProducts(product: Product, limit = 4): Promise<Product[]> {
-  if (!HAS_DATABASE_URL) return [];
+  if (!HAS_DATABASE_URL) {
+    return MOCK_PRODUCTS.filter((p) => p.id !== product.id).slice(0, limit);
+  }
 
   const categorySlug = product.category || null;
   const firstTag = product.tags[0] || null;
@@ -322,7 +325,16 @@ export async function getRelatedProducts(product: Product, limit = 4): Promise<P
 }
 
 export async function searchProducts(query: string): Promise<Product[]> {
-  if (!HAS_DATABASE_URL) return [];
+  if (!HAS_DATABASE_URL) {
+    const q = query.toLowerCase().trim();
+    if (!q) return [...MOCK_PRODUCTS];
+    return MOCK_PRODUCTS.filter(
+      (p) =>
+        p.name.toLowerCase().includes(q) ||
+        p.shortDesc.toLowerCase().includes(q) ||
+        p.tags.some((t) => t.toLowerCase().includes(q))
+    );
+  }
   const q = query.toLowerCase().trim();
   if (!q) return getProducts();
 
@@ -384,7 +396,11 @@ export async function searchProducts(query: string): Promise<Product[]> {
 }
 
 export async function getProductsBySlugs(slugs: string[]): Promise<Product[]> {
-  if (!HAS_DATABASE_URL) return [];
+  if (!HAS_DATABASE_URL) {
+    if (slugs.length === 0) return [];
+    const slugSet = new Set(slugs);
+    return MOCK_PRODUCTS.filter((p) => slugSet.has(p.slug));
+  }
   if (slugs.length === 0) return [];
 
   const dbProducts = await (prisma as any).product.findMany({
@@ -439,7 +455,7 @@ export async function getProductsBySlugs(slugs: string[]): Promise<Product[]> {
 }
 
 export async function getCategories(): Promise<Category[]> {
-  if (!HAS_DATABASE_URL) return [];
+  if (!HAS_DATABASE_URL) return [...MOCK_CATEGORIES];
 
   const dbCategories = await (prisma as any).category.findMany({
     orderBy: { name: "asc" },

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { siteConfig } from "@/lib/site-config";
 import { useState, useEffect, useRef } from "react";
 import { useCartStore } from "@/lib/cart-store";
 import { useWishlistStore } from "@/lib/wishlist-store";
@@ -17,11 +18,8 @@ interface HeaderProps {
 
 const mobileNavLinks = [
   { href: "/", label: "Home" },
-  { href: "/about", label: "About" },
   { href: "/products", label: "Shop" },
   { href: "/blog", label: "Blog" },
-  { href: "/contact", label: "Contact" },
-  { href: "/faq", label: "FAQ" },
 ];
 
 type CategoryItem = { id: string; name: string; slug: string; parentId: string | null };
@@ -43,8 +41,8 @@ function buildCategoryTree(categories: CategoryItem[]): CategoryWithChildren[] {
   return roots.map(addChildren);
 }
 
-const TOP_NAV_SLUGS = ["rubbers", "blades", "bats", "balls", "accessories", "tables-and-nets"];
-const MORE_NAV_SLUGS = ["cleaners-glue", "luggages", "robots", "clubs", "padel"];
+// Categories shown in nav — driven from DB; show first 6 parent categories, rest under "More"
+const TOP_NAV_LIMIT = 6;
 
 function CartCount() {
   const total = useCartStore((s) => s.getTotalItems());
@@ -323,9 +321,9 @@ function NavWithCategories({
     </svg>
   );
 
-  const bySlug = new Map(categories.map((c) => [c.slug, c]));
-  const topNav = TOP_NAV_SLUGS.map((slug) => bySlug.get(slug)).filter(Boolean) as CategoryWithChildren[];
-  const moreNav = MORE_NAV_SLUGS.map((slug) => bySlug.get(slug)).filter(Boolean) as CategoryWithChildren[];
+  const roots = categories.filter((c) => !c.parentId);
+  const topNav = roots.slice(0, TOP_NAV_LIMIT);
+  const moreNav = roots.slice(TOP_NAV_LIMIT);
 
   const renderTopItem = (item: CategoryWithChildren) => {
     const hasChildren = item.children.length > 0;
@@ -447,8 +445,8 @@ export default function Header({ variant = "solid" }: HeaderProps) {
           {/* Left: logo */}
           <Link href="/" className="shrink-0 hover:opacity-90 transition-opacity">
             <Image
-              src={isTransparent ? "/images/spinkit-shop-logo.png" : "/images/Logo-Black.png"}
-              alt="Spinkit"
+              src={isTransparent ? siteConfig.logo : siteConfig.logoDark}
+              alt={siteConfig.name}
               width={130}
               height={36}
               className="w-[130px] h-auto object-contain"

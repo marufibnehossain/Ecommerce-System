@@ -1,6 +1,7 @@
 "use client";
 
 import { useSession } from "next-auth/react";
+import { siteConfig } from "@/lib/site-config";
 import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { signOut } from "next-auth/react";
@@ -12,6 +13,7 @@ const SIDEBAR_LINKS = [
   { href: "/admin/products", label: "Products" },
   { href: "/admin/categories", label: "Categories" },
   { href: "/admin/payment", label: "Payment" },
+  { href: "/admin/settings/email", label: "Email" },
   { href: "/admin/contact", label: "Contact" },
   { href: "/admin/blog-categories", label: "Blog categories" },
   { href: "/admin/blog-posts", label: "Blog posts" },
@@ -60,7 +62,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       <aside className="w-56 shrink-0 h-screen border-r border-border bg-surface flex flex-col overflow-y-auto">
         <div className="p-4 border-b border-border">
           <Link href="/admin" className="font-sans text-lg font-semibold text-sage-dark uppercase tracking-wide">
-            Spinkit Admin
+            {siteConfig.name} Admin
           </Link>
         </div>
         <nav className="p-2 flex-1" aria-label="Admin navigation">

@@ -5,8 +5,8 @@ CREATE TABLE "Coupon" (
     "type" TEXT NOT NULL,
     "value" INTEGER NOT NULL,
     "minOrderCents" INTEGER,
-    "expiresAt" DATETIME,
-    "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+    "expiresAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 -- CreateIndex

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import path from "path";
 import { prisma } from "@/lib/prisma";
+import { siteConfig } from "@/lib/site-config";
 import PDFDocument from "pdfkit";
 
 const MARGIN = 50;
@@ -48,7 +49,9 @@ export async function GET(
     .filter(Boolean)
     .join(", ");
   const orderShortId = order.id.slice(-8).toUpperCase();
-  const logoPath = path.join(process.cwd(), "public", "images", "Logo-Black.png");
+  // Use logo from public if it's a path like /images/logo.svg; otherwise fallback to text
+  const logoUrl = siteConfig.logoDark.startsWith("/") ? siteConfig.logoDark : null;
+  const logoPath = logoUrl ? path.join(process.cwd(), "public", logoUrl.replace(/^\//, "")) : null;
 
   const buffer = await new Promise<Buffer>((resolve, reject) => {
     const chunks: Buffer[] = [];
@@ -62,10 +65,14 @@ export async function GET(
 
     // Logo
     try {
-      doc.image(logoPath, MARGIN, y, { width: 130 });
-      y += 45; // logo height + spacing
+      if (logoPath) {
+        doc.image(logoPath, MARGIN, y, { width: 130 });
+        y += 45;
+      } else {
+        throw new Error("No logo path");
+      }
     } catch {
-      doc.fontSize(24).font("Helvetica-Bold").fillColor(TEXT).text("Spinkit", MARGIN, y);
+      doc.fontSize(24).font("Helvetica-Bold").fillColor(TEXT).text(siteConfig.name, MARGIN, y);
       y += 28;
     }
 
@@ -139,7 +146,8 @@ export async function GET(
     doc.fontSize(9).fillColor(MUTED);
     doc.text("Thank you for your order.", MARGIN, y);
     y += 14;
-    doc.text("Spinkit · hello@spinkit.shop · +421 905 557", MARGIN, y);
+    const footerContact = [siteConfig.name, siteConfig.contactEmail, siteConfig.contactPhone].filter(Boolean).join(" · ");
+    doc.text(footerContact, MARGIN, y);
 
     doc.end();
   });

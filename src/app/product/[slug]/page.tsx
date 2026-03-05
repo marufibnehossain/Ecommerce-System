@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { getProductBySlug, getRelatedProducts } from "@/lib/data";
+import { siteConfig } from "@/lib/site-config";
 import ProductWithVariations from "./ProductWithVariations";
 import RelatedProductsCarousel from "./RelatedProductsCarousel";
 import { RecordRecentlyViewed } from "./RecordRecentlyViewed";
@@ -15,7 +16,7 @@ export async function generateMetadata({ params }: ProductPageProps): Promise<Me
   if (!product) {
     return { title: "Product not found" };
   }
-  const title = `${product.name} | Spinkit`;
+  const title = `${product.name} | ${siteConfig.name}`;
   const description = product.shortDesc.slice(0, 160);
   const image = product.images[0] ? (product.images[0].startsWith("http") ? product.images[0] : undefined) : undefined;
   return {
@@ -43,7 +44,7 @@ export default async function ProductPage({ params }: ProductPageProps) {
 
   const related = await getRelatedProducts(product);
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? "https://spinkit-shop.com";
+  const baseUrl = siteConfig.url;
   const productUrl = `${baseUrl}/product/${product.slug}`;
   const imageUrl = product.images[0]
     ? product.images[0].startsWith("http")

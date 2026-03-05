@@ -1,4 +1,4 @@
-const STORAGE_KEY = "spinkit-recently-viewed";
+const STORAGE_KEY = "ecommerce-recently-viewed";
 const MAX_ITEMS = 6;
 
 export function getRecentlyViewedSlugs(): string[] {

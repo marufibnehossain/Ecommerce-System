@@ -2,17 +2,15 @@ import Link from "next/link";
 import Image from "next/image";
 import AdminFooterLink from "@/components/AdminFooterLink";
 import FooterNewsletter from "@/components/FooterNewsletter";
+import { siteConfig } from "@/lib/site-config";
 
 const supportLinks = [
   { href: "/", label: "Home" },
-  { href: "/about", label: "About" },
   { href: "/products", label: "Shop" },
   { href: "/blog", label: "Blog" },
-  { href: "/contact", label: "Contact" },
 ];
 
 const companyLinks = [
-  { href: "/faq", label: "FAQ" },
   { href: "/terms", label: "Terms & Conditions" },
   { href: "/privacy", label: "Privacy Policy" },
   { href: "/refund-policy", label: "Refund & Returns Policy" },
@@ -41,17 +39,17 @@ export default function Footer() {
             <div>
               <Link href="/" className="block w-[130px] hover:opacity-90 transition-opacity">
                 <Image
-                  src="/images/spinkit-shop-logo.png"
-                  alt="Spinkit"
+                  src={siteConfig.logo}
+                  alt={siteConfig.name}
                   width={130}
                   height={36}
                   className="w-[130px] h-auto object-contain"
                 />
               </Link>
               <div className="mt-4 font-sans text-sm text-white space-y-1">
-                <p>Address: Company Address, City name</p>
-                <p>Phone: +421 905 557</p>
-                <p>Email: hello@spinkitshop.com</p>
+                <p>Address: {siteConfig.contactAddress}</p>
+                {siteConfig.contactPhone && <p>Phone: {siteConfig.contactPhone}</p>}
+                <p>Email: {siteConfig.contactEmail}</p>
               </div>
             </div>
             {/* Column 2: Quick links */}
@@ -114,7 +112,7 @@ export default function Footer() {
           <div className="border-t border-white/10 px-6 py-6 md:py-8 flex flex-col items-center gap-6">
             <div className="w-full flex flex-col sm:flex-row sm:items-center sm:justify-center gap-3 text-center sm:text-left">
               <p className="font-sans text-sm text-white/80">
-                © Spinkit 2026 - All rights reserved. Excellent 4.7 out of 5
+                © {siteConfig.name} {new Date().getFullYear()} — All rights reserved.
               </p>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-6" aria-label="Payment methods">

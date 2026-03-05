@@ -1,3 +1,5 @@
+import { siteConfig } from "@/lib/site-config";
+
 export default function PrivacyPage() {
   return (
     <div className="min-h-screen bg-[#F0F0F0]">
@@ -7,7 +9,7 @@ export default function PrivacyPage() {
             Privacy Policy
           </h1>
           <p className="font-sans text-sm md:text-base text-[#4B5563] leading-relaxed max-w-3xl mb-8">
-            This Privacy Policy explains how Spinkit collects, uses, and protects your personal information when you use our website.
+            This Privacy Policy explains how {siteConfig.name} collects, uses, and protects your personal information when you use our website.
           </p>
 
           <div className="space-y-8 font-sans text-sm md:text-base text-[#374151] leading-relaxed max-w-3xl">
@@ -30,17 +32,17 @@ export default function PrivacyPage() {
                 Supplying personally identifiable information is mandatory for processing and delivering orders, as well as for drawing up invoices. This information is strictly confidential. Failing to supply such information shall lead to the order being automatically rejected.
               </p>
               <p className="mb-3">
-                You are entitled to access, change, correct, and delete your information at any time. To do so, contact us at hello@spinkitshop.com with a copy of your ID.
+                You are entitled to access, change, correct, and delete your information at any time. To do so, contact us at {siteConfig.contactEmail} with a copy of your ID.
               </p>
               <p>
-                We may communicate personal data to our business partners for marketing purposes. You can oppose this communication at any time by emailing hello@spinkitshop.com with the subject: &quot;I oppose the communication of my personal details with third parties for marketing purposes.&quot;
+                We may communicate personal data to our business partners for marketing purposes. You can oppose this communication at any time by emailing {siteConfig.contactEmail} with the subject: &quot;I oppose the communication of my personal details with third parties for marketing purposes.&quot;
               </p>
             </section>
 
             <section>
               <h2 className="font-sans text-xl font-semibold text-[#111827] mb-3">How we use cookies</h2>
               <p className="mb-3">
-                Spinkit uses cookies to personalise the services offered to you. Cookies allow us to remember your preferences, keep you signed in, and improve your browsing experience.
+                {siteConfig.name} uses cookies to personalise the services offered to you. Cookies allow us to remember your preferences, keep you signed in, and improve your browsing experience.
               </p>
               <p>
                 You can refuse cookies by configuring your browser. However, you may lose the ability to use certain features of our website.

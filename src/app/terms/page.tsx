@@ -1,3 +1,5 @@
+import { siteConfig } from "@/lib/site-config";
+
 export default function TermsPage() {
   return (
     <div className="min-h-screen bg-[#F0F0F0]">
@@ -14,7 +16,7 @@ export default function TermsPage() {
             <section>
               <h2 className="font-sans text-xl font-semibold text-[#111827] mb-3">1. Object</h2>
               <p>
-                These general conditions define the rights and obligations of Spinkit and users in the context of online sales of products offered on our website. The sale can be concluded in the language chosen by the buyer.
+                These general conditions define the rights and obligations of {siteConfig.name} and users in the context of online sales of products offered on our website. The sale can be concluded in the language chosen by the buyer.
               </p>
             </section>
 
@@ -50,14 +52,14 @@ export default function TermsPage() {
                 Delivery times are usually 3 working days from the day after the package is processed. If the order cannot be processed within 30 working days from confirmation, you have the right to cancel the purchase.
               </p>
               <p>
-                Products will be delivered to the address indicated on the order. Products remain the property of Spinkit until full payment, including shipping fees, has been received.
+                Products will be delivered to the address indicated on the order. Products remain the property of {siteConfig.name} until full payment, including shipping fees, has been received.
               </p>
             </section>
 
             <section>
               <h2 className="font-sans text-xl font-semibold text-[#111827] mb-3">5. Right of withdrawal</h2>
               <p className="mb-3">
-                You have the right to withdraw from your order within 14 calendar days of receiving the products, without giving any reason. To exercise this right, notify us by email at hello@spinkitshop.com or by registered letter.
+                You have the right to withdraw from your order within 14 calendar days of receiving the products, without giving any reason. To exercise this right, notify us by email at {siteConfig.contactEmail} or by registered letter.
               </p>
               <p>
                 In case of withdrawal, you will be reimbursed in full except for shipping fees. You must pay the direct costs of sending the articles back. Reimbursement will be made within 14 days using the same payment method.
@@ -101,7 +103,7 @@ export default function TermsPage() {
             <section>
               <h2 className="font-sans text-xl font-semibold text-[#111827] mb-3">10. Applicable law</h2>
               <p>
-                These Terms and Conditions and the contractual relationship between Spinkit and the buyer are subject to applicable law. Any dispute shall be settled in accordance with the jurisdiction of the competent courts.
+                These Terms and Conditions and the contractual relationship between {siteConfig.name} and the buyer are subject to applicable law. Any dispute shall be settled in accordance with the jurisdiction of the competent courts.
               </p>
             </section>
 

@@ -1,22 +1,6 @@
 import nodemailer from "nodemailer";
-
-const smtpHost = process.env.SMTP_HOST;
-const smtpPort = Number(process.env.SMTP_PORT) || 587;
-const smtpUser = process.env.SMTP_USER;
-const smtpPass = process.env.SMTP_PASS;
-const useSmtp = !!(smtpHost && smtpUser && smtpPass);
-
-const fromEmail = process.env.SMTP_FROM_EMAIL ?? "Spinkit <hello@spinkit.shop>";
-
-let smtpTransporter: ReturnType<typeof nodemailer.createTransport> | null = null;
-if (useSmtp) {
-  smtpTransporter = nodemailer.createTransport({
-    host: smtpHost,
-    port: smtpPort,
-    secure: smtpPort === 465,
-    auth: { user: smtpUser, pass: smtpPass },
-  });
-}
+import { siteConfig } from "@/lib/site-config";
+import { getSmtpConfig, type SmtpConfig } from "@/lib/smtp-config";
 
 function emailLayout(content: string, preheader?: string): string {
   return `
@@ -26,7 +10,7 @@ function emailLayout(content: string, preheader?: string): string {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   ${preheader ? `<meta name="preheader" content="${preheader}">` : ""}
-  <title>Spinkit</title>
+  <title>${siteConfig.name}</title>
 </head>
 <body style="margin:0; padding:0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; background-color: #f5f3f0; color: #1f2937;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #f5f3f0;">
@@ -35,7 +19,7 @@ function emailLayout(content: string, preheader?: string): string {
         <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width: 560px; background: #ffffff; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); overflow: hidden;">
           <tr>
             <td style="background: linear-gradient(135deg, #1e3a5f 0%, #2d4a6f 100%); padding: 32px 40px; text-align: center;">
-              <span style="font-size: 24px; font-weight: 700; color: #ffffff; letter-spacing: -0.5px;">Spinkit</span>
+              <span style="font-size: 24px; font-weight: 700; color: #ffffff; letter-spacing: -0.5px;">${siteConfig.name}</span>
               <div style="height: 4px; width: 48px; background: #a3e635; margin: 12px auto 0; border-radius: 2px;"></div>
             </td>
           </tr>
@@ -47,7 +31,7 @@ function emailLayout(content: string, preheader?: string): string {
           <tr>
             <td style="padding: 24px 40px; background: #f9fafb; border-top: 1px solid #e5e7eb;">
               <p style="margin: 0; font-size: 12px; color: #6b7280; text-align: center;">
-                Spinkit · hello@spinkit.shop
+                ${siteConfig.name} · ${siteConfig.contactEmail}
               </p>
             </td>
           </tr>
@@ -74,30 +58,43 @@ function buttonStyle(href: string, label: string): string {
   `;
 }
 
-async function sendEmail(to: string, subject: string, html: string): Promise<{ ok: boolean; error?: string }> {
-  if (useSmtp && smtpTransporter) {
-    try {
-      await smtpTransporter.sendMail({
-        from: fromEmail,
-        to,
-        subject,
-        html,
-      });
-      return { ok: true };
-    } catch (e) {
-      console.error("[Email] SMTP error:", e);
-      return { ok: false, error: e instanceof Error ? e.message : "Failed to send email" };
-    }
+async function sendEmail(
+  to: string,
+  subject: string,
+  html: string,
+  config?: SmtpConfig | null
+): Promise<{ ok: boolean; error?: string }> {
+  const smtp = config ?? (await getSmtpConfig());
+  if (!smtp) {
+    console.log("[Email] No SMTP configured – email skipped to:", to);
+    return { ok: true };
   }
-  console.log("[Email] No SMTP configured – email skipped to:", to);
-  return { ok: true };
+  try {
+    const transporter = nodemailer.createTransport({
+      host: smtp.host,
+      port: smtp.port,
+      secure: smtp.port === 465,
+      auth: { user: smtp.user, pass: smtp.pass },
+    });
+    await transporter.sendMail({
+      from: smtp.fromEmail,
+      to,
+      subject,
+      html,
+    });
+    return { ok: true };
+  } catch (e) {
+    console.error("[Email] SMTP error:", e);
+    return { ok: false, error: e instanceof Error ? e.message : "Failed to send email" };
+  }
 }
 
 export async function sendVerificationEmail(
   to: string,
   verificationUrl: string
 ): Promise<{ ok: boolean; sent: boolean; error?: string }> {
-  if (!useSmtp) {
+  const config = await getSmtpConfig();
+  if (!config) {
     console.log("[Auth] No email config – verification link (open in browser):", verificationUrl);
     return { ok: true, sent: false };
   }
@@ -113,8 +110,9 @@ export async function sendVerificationEmail(
   `;
   const result = await sendEmail(
     to,
-    "Verify your Spinkit account",
-    emailLayout(content, "Verify your email address")
+    `Verify your ${siteConfig.name} account`,
+    emailLayout(content, "Verify your email address"),
+    config
   );
   return { ok: result.ok, sent: result.ok, error: result.error };
 }
@@ -137,7 +135,8 @@ export async function sendOrderConfirmationEmail(
     total: number;
   }
 ): Promise<{ ok: boolean; error?: string }> {
-  if (!useSmtp) {
+  const config = await getSmtpConfig();
+  if (!config) {
     console.log("[Order] No email config – order confirmation skipped for:", to);
     return { ok: true };
   }
@@ -176,8 +175,9 @@ export async function sendOrderConfirmationEmail(
   `;
   return sendEmail(
     to,
-    "Your Spinkit order confirmation",
-    emailLayout(content, "Thanks for your order")
+    `Your ${siteConfig.name} order confirmation`,
+    emailLayout(content, "Thanks for your order"),
+    config
   );
 }
 
@@ -185,7 +185,8 @@ export async function sendPasswordResetEmail(
   to: string,
   resetUrl: string
 ): Promise<{ ok: boolean; error?: string }> {
-  if (!useSmtp) {
+  const config = await getSmtpConfig();
+  if (!config) {
     console.log("[Auth] No email config – reset link (open in browser):", resetUrl);
     return { ok: true };
   }
@@ -201,8 +202,9 @@ export async function sendPasswordResetEmail(
   `;
   return sendEmail(
     to,
-    "Reset your Spinkit password",
-    emailLayout(content, "Reset your password")
+    `Reset your ${siteConfig.name} password`,
+    emailLayout(content, "Reset your password"),
+    config
   );
 }
 
@@ -218,7 +220,8 @@ export async function sendOrderStatusEmail(
   to: string,
   options: OrderStatusEmailOptions
 ): Promise<{ ok: boolean; error?: string }> {
-  if (!useSmtp) {
+  const config = await getSmtpConfig();
+  if (!config) {
     console.log("[Order] No email config – status update skipped for:", to);
     return { ok: true };
   }
@@ -230,7 +233,7 @@ export async function sendOrderStatusEmail(
 
   switch (status) {
     case "COMPLETED":
-      subject = "Your Spinkit order is complete";
+      subject = `Your ${siteConfig.name} order is complete`;
       const trackingInfo =
         trackingNumber && trackingCarrier
           ? `<p style="margin: 16px 0 0; padding: 16px; background: #f0fdf4; border-radius: 8px; font-size: 14px; color: #166534;"><strong>Track your package:</strong> ${trackingCarrier} – ${trackingNumber}</p>`
@@ -247,7 +250,7 @@ export async function sendOrderStatusEmail(
       `;
       break;
     case "CANCELLED":
-      subject = "Your Spinkit order was cancelled";
+      subject = `Your ${siteConfig.name} order was cancelled`;
       content = `
         <h2 style="margin: 0 0 16px; font-size: 20px; font-weight: 600; color: #1f2937;">Order cancelled</h2>
         <p style="margin: 0 0 8px; font-size: 15px; color: #4b5563;">Hi${name ? ` ${name}` : ""},</p>
@@ -258,7 +261,7 @@ export async function sendOrderStatusEmail(
       `;
       break;
     case "REFUNDED":
-      subject = "Your Spinkit order has been refunded";
+      subject = `Your ${siteConfig.name} order has been refunded`;
       content = `
         <h2 style="margin: 0 0 16px; font-size: 20px; font-weight: 600; color: #1f2937;">Order refunded</h2>
         <p style="margin: 0 0 8px; font-size: 15px; color: #4b5563;">Hi${name ? ` ${name}` : ""},</p>
@@ -272,7 +275,7 @@ export async function sendOrderStatusEmail(
       return { ok: true };
   }
 
-  return sendEmail(to, subject, emailLayout(content));
+  return sendEmail(to, subject, emailLayout(content), config);
 }
 
 export async function sendContactNotificationEmail(options: {
@@ -280,8 +283,9 @@ export async function sendContactNotificationEmail(options: {
   email: string;
   message: string;
 }): Promise<{ ok: boolean; error?: string }> {
-  const to = process.env.CONTACT_EMAIL ?? "hello@spinkit.shop";
-  if (!useSmtp) {
+  const to = siteConfig.contactEmail;
+  const config = await getSmtpConfig();
+  if (!config) {
     console.log("[Contact] No email config – notification skipped to:", to);
     return { ok: true };
   }
@@ -297,6 +301,7 @@ export async function sendContactNotificationEmail(options: {
   return sendEmail(
     to,
     `New contact form: ${name}`,
-    emailLayout(content, `New message from ${name}`)
+    emailLayout(content, `New message from ${name}`),
+    config
   );
 }

@@ -22,9 +22,8 @@ export default function DiscoverCategoriesSection({ categories }: DiscoverCatego
           id="discover-categories-heading"
           className="font-display text-2xl md:text-3xl font-medium capitalize text-text text-center"
         >
-          Discover{" "}
-          <span className="text-[#7546FF] font-bold italic">Equipment</span>{" "}
-          Categories
+          Shop by{" "}
+          <span className="text-[#7546FF] font-bold italic">Category</span>
         </h2>
         <div className="mt-10 md:mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {categories.map((cat) => (

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { siteConfig } from "@/lib/site-config";
 import { Lato } from "next/font/google";
 import localFont from "next/font/local";
 import NextTopLoader from "nextjs-toploader";
@@ -27,10 +28,10 @@ const latoFont = Lato({
 });
 
 export const metadata: Metadata = {
-  title: "Spinkit — Table Tennis Equipment",
-  description: "Play Better. Play Stronger. Play Smarter.",
+  title: `${siteConfig.name} — Online Store`,
+  description: siteConfig.tagline,
   icons: {
-    icon: "/images/fav-icon.png",
+    icon: siteConfig.favicon,
   },
 };
 

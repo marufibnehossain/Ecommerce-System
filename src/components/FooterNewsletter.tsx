@@ -1,26 +1,16 @@
 "use client";
 
-import Image from "next/image";
 import Button from "@/components/Button";
 
 export default function FooterNewsletter() {
   return (
-    <div className="relative min-h-[260px] bg-black text-white overflow-hidden">
-      <Image
-        src="/images/Group-11.png"
-        alt="Subscribe to our newsletter"
-        fill
-        className="object-cover opacity-70"
-        sizes="(max-width: 768px) 100vw, 35vw"
-        priority
-      />
-      <div className="absolute inset-0 bg-black/40" aria-hidden />
+    <div className="relative min-h-[260px] bg-[#1e3a5f] text-white overflow-hidden">
       <div className="relative z-10 h-full w-full flex flex-col justify-center px-6 md:px-10 py-8 gap-4">
         <p className="font-sans text-xs uppercase tracking-[0.25em] text-white/70">
           Subscribe to our Newsletter
         </p>
         <p className="font-sans text-lg md:text-xl font-semibold max-w-xs">
-          Get the latest table tennis gear, tips, and offers.
+          Get the latest products, tips, and offers.
         </p>
         <form
           className="mt-2 flex flex-col sm:flex-row gap-3 max-w-md"

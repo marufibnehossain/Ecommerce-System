@@ -2,10 +2,24 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
 
+const HAS_DATABASE_URL = !!process.env.DATABASE_URL?.trim();
+
 export async function GET() {
   const { authorized } = await requireAdmin();
   if (!authorized) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!HAS_DATABASE_URL) {
+    return NextResponse.json({
+      totalOrders: 0,
+      pendingOrders: 0,
+      ordersToday: 0,
+      ordersThisWeek: 0,
+      revenueTodayCents: 0,
+      revenueThisWeekCents: 0,
+      lowStockProducts: [],
+      revenueByDay: [],
+    });
   }
   try {
     const now = new Date();

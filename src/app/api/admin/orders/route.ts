@@ -2,10 +2,15 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/admin";
 
+const HAS_DATABASE_URL = !!process.env.DATABASE_URL?.trim();
+
 export async function GET(req: Request) {
   const { authorized } = await requireAdmin();
   if (!authorized) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (!HAS_DATABASE_URL) {
+    return NextResponse.json([]);
   }
   try {
     const { searchParams } = new URL(req.url);
